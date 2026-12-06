@@ -23,6 +23,7 @@ import {
 import { AppShell } from "@/components/app-shell";
 import { PageHeader } from "@/components/page-header";
 import { StatBar } from "@/components/stat-bar";
+import { StudentLogin } from "@/components/student-login";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { assignments as initialAssignments, submissions as mockSubmissions } from "@/lib/mock-data";
@@ -69,7 +70,7 @@ interface SubmittedItem {
 }
 
 function StudentDashboardPage() {
-  const { currentStudent } = useStudentSession();
+  const { currentStudent, isLoggedIn, reloadStudents } = useStudentSession();
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [upcomingList, setUpcomingList] = useState<UpcomingItem[]>([]);
   const [liveSubmissions, setLiveSubmissions] = useState<SubmittedItem[]>([]);

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
+import { StudentLogin } from "@/components/student-login";
 import { Button } from "@/components/ui/button";
 import { rubric as defaultRubric, citationAnalysis } from "@/lib/mock-data";
 import { verityApi } from "@/services/verity-api";
@@ -34,7 +35,7 @@ export const Route = createFileRoute("/student/feedback")({
 });
 
 function StudentFeedbackPage() {
-  const { currentStudent } = useStudentSession();
+  const { currentStudent, isLoggedIn, reloadStudents } = useStudentSession();
   const [activeSubmission, setActiveSubmission] = useState<Submission | null>(null);
   const [liveAnnotations, setLiveAnnotations] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -110,6 +111,10 @@ function StudentFeedbackPage() {
 
   const reviewerName =
     activeSubmission?.review?.reviewer_name || "Dr. P. Kulkarni, Faculty Guide";
+
+  if (!isLoggedIn) {
+    return <StudentLogin onLogin={() => reloadStudents()} />;
+  }
 
   return (
     <AppShell role="student">

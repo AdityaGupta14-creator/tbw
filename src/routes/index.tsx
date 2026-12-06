@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   BarChart3,
   BookOpen,
@@ -9,6 +10,7 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { StudentLoginDialog } from "@/components/student-login";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -66,8 +68,16 @@ const features = [
 ];
 
 function Landing() {
+  const [loginOpen, setLoginOpen] = useState(false);
+  const navigate = useNavigate();
+
   return (
     <div className="min-h-screen bg-background">
+      <StudentLoginDialog 
+        open={loginOpen} 
+        onOpenChange={setLoginOpen} 
+        onLogin={() => navigate({ to: "/student" })} 
+      />
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5">
           <div>
@@ -77,12 +87,12 @@ function Landing() {
             </span>
           </div>
           <nav className="flex items-center gap-2">
-            <Link
-              to="/student"
-              className="hidden rounded-sm px-2.5 py-1.5 text-[13px] text-muted-foreground hover:text-foreground sm:block"
+            <button
+              onClick={() => setLoginOpen(true)}
+              className="hidden rounded-sm px-2.5 py-1.5 text-[13px] text-muted-foreground hover:text-foreground sm:block cursor-pointer"
             >
               Student Portal
-            </Link>
+            </button>
             <Link
               to="/admin"
               className="hidden rounded-sm px-2.5 py-1.5 text-[13px] text-muted-foreground hover:text-foreground sm:block"

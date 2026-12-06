@@ -22,6 +22,7 @@ import {
   Search,
   Settings,
   ShieldCheck,
+  Sparkles,
   Upload,
   Users,
 } from "lucide-react";
@@ -80,6 +81,12 @@ const facultyNavGroups: NavGroup[] = [
     heading: "Review",
     items: [
       { label: "Integrity Reports", to: "/reports", icon: FileCheck },
+    ],
+  },
+  {
+    heading: "Experimental",
+    items: [
+      { label: "✨ AI Plagiarism Lab", to: "/ai-lab", icon: Sparkles },
     ],
   },
 ];

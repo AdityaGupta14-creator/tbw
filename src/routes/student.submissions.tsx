@@ -6,6 +6,7 @@ import { AppShell } from "@/components/app-shell";
 import { PageHeader } from "@/components/page-header";
 import { TableShell, Th, Td, Tr } from "@/components/data-table";
 import { StatusBadge } from "@/components/status-badge";
+import { StudentLogin } from "@/components/student-login";
 import { Button } from "@/components/ui/button";
 import { submissions as defaultSubmissions } from "@/lib/mock-data";
 import { useStudentSession } from "@/lib/student-session";
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/student/submissions")({
 });
 
 function StudentSubmissionsPage() {
-  const { currentStudent } = useStudentSession();
+  const { currentStudent, isLoggedIn, reloadStudents } = useStudentSession();
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -85,6 +86,10 @@ function StudentSubmissionsPage() {
       isMounted = false;
     };
   }, [currentStudent.id, currentStudent.roll_number, currentStudent.full_name]);
+
+  if (!isLoggedIn) {
+    return <StudentLogin onLogin={() => reloadStudents()} />;
+  }
 
   return (
     <AppShell role="student">

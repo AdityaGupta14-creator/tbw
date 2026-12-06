@@ -3,6 +3,7 @@ import type { Profile } from "@/types/database";
 import { verityApi } from "@/services/verity-api";
 
 const SESSION_STORAGE_KEY = "verity_active_student_id";
+const LOGGED_IN_KEY = "verity_student_logged_in";
 const EVENT_NAME = "verity:student-session-changed";
 
 const defaultStudentProfile: Profile = {
@@ -29,15 +30,19 @@ export function getStoredStudentId(): string | null {
   }
 }
 
-export function setStoredStudentId(studentId: string | null) {
+export function setStoredStudentId(studentId: string | null, isLoggedIn: boolean = false) {
   if (typeof window === "undefined") return;
   try {
     if (studentId) {
       localStorage.setItem(SESSION_STORAGE_KEY, studentId);
+      if (isLoggedIn) {
+        localStorage.setItem(LOGGED_IN_KEY, "true");
+      }
     } else {
       localStorage.removeItem(SESSION_STORAGE_KEY);
+      localStorage.removeItem(LOGGED_IN_KEY);
     }
-    window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: { studentId } }));
+    window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: { studentId, isLoggedIn } }));
   } catch (err) {
     console.warn("Failed to set student session in localStorage:", err);
   }
@@ -47,6 +52,7 @@ export function useStudentSession() {
   const [currentStudent, setCurrentStudent] = useState<Profile>(defaultStudentProfile);
   const [allStudents, setAllStudents] = useState<Profile[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   const loadSession = useCallback(async () => {
     setIsLoading(true);
@@ -66,6 +72,9 @@ export function useStudentSession() {
       if (!matchedStudent && studentsList && studentsList.length > 0) {
         matchedStudent = studentsList[0];
       }
+
+      const loggedInFlag = localStorage.getItem(LOGGED_IN_KEY) === "true";
+      setIsLoggedIn(loggedInFlag);
 
       if (matchedStudent) {
         setCurrentStudent(matchedStudent);
@@ -97,7 +106,7 @@ export function useStudentSession() {
 
   const switchStudent = (student: Profile | string) => {
     const studentId = typeof student === "string" ? student : student.id;
-    setStoredStudentId(studentId);
+    setStoredStudentId(studentId, true);
     if (typeof student !== "string") {
       setCurrentStudent(student);
     } else {
@@ -106,8 +115,24 @@ export function useStudentSession() {
     }
   };
 
+  const loginStudent = (name: string, rollNumber: string): boolean => {
+    const found = allStudents.find(
+      (s) => 
+        s.full_name?.toLowerCase().trim() === name.toLowerCase().trim() && 
+        s.roll_number?.toLowerCase().trim() === rollNumber.toLowerCase().trim()
+    );
+    if (found) {
+      setStoredStudentId(found.id, true);
+      setCurrentStudent(found);
+      setIsLoggedIn(true);
+      return true;
+    }
+    return false;
+  };
+
   const logoutStudent = () => {
     setStoredStudentId(null);
+    setIsLoggedIn(false);
     if (allStudents.length > 0) {
       setCurrentStudent(allStudents[0]!);
     }
@@ -117,6 +142,8 @@ export function useStudentSession() {
     currentStudent,
     allStudents,
     isLoading,
+    isLoggedIn,
+    loginStudent,
     switchStudent,
     logoutStudent,
     reloadStudents: loadSession,

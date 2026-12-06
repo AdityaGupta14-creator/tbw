@@ -19,6 +19,7 @@ import {
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { PageHeader } from "@/components/page-header";
+import { StudentLogin } from "@/components/student-login";
 import { TableShell, Th, Td, Tr } from "@/components/data-table";
 import { Button } from "@/components/ui/button";
 import {
@@ -85,7 +86,7 @@ interface SubmittedReceiptData {
 
 function StudentAssignmentsPage() {
   const navigate = useNavigate();
-  const { currentStudent } = useStudentSession();
+  const { currentStudent, isLoggedIn, reloadStudents } = useStudentSession();
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [assignmentList, setAssignmentList] = useState<DisplayAssignment[]>([]);
   const [selectedAssignment, setSelectedAssignment] = useState<DisplayAssignment | null>(null);
@@ -281,6 +282,10 @@ function StudentAssignmentsPage() {
       setIsProcessing(false);
     }
   };
+
+  if (!isLoggedIn) {
+    return <StudentLogin onLogin={() => reloadStudents()} />;
+  }
 
   return (
     <AppShell role="student">
